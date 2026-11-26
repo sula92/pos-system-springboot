@@ -2,7 +2,6 @@ package com.idet.pos.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,10 +20,10 @@ public class WelcomeController {
     }
 
     @GetMapping
-    public String welcome(@RequestHeader(value = "Accept-Language") String acceptLanguage) {
-        // The view name "welcome" will be resolved to a template (e.g., welcome.html) by Spring MVC.
-
-        Locale locale = Locale.forLanguageTag(acceptLanguage);
+    public String welcome(@RequestHeader(value = "Accept-Language", required = false) String acceptLanguage) {
+        Locale locale = (acceptLanguage == null || acceptLanguage.isBlank())
+                ? Locale.ENGLISH
+                : Locale.forLanguageTag(acceptLanguage);
         String greetingMessage = messageSource.getMessage("greeting", null, locale);
         System.out.println("Greeting message for locale " + locale + ": " + greetingMessage);
         return greetingMessage;

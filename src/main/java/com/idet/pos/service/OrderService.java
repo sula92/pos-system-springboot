@@ -269,12 +269,25 @@ public class OrderService {
     }
 
     /**
-     * Generate a new order ID (simple sequential format: O1, O2, O3, etc.)
-     * In a real system, this would use database sequences or UUID
+     * Generate a new order ID in O### format (e.g. O001, O002).
+     * In a real system, this would use database sequences or UUID.
      */
     private String generateOrderId() {
-        List<Order> allOrders = orderRepository.findAll();
-        return "O" + (allOrders.size() + 1);
+        int maxOrderNumber = 0;
+        for (Order order : orderRepository.findAll()) {
+            String orderId = order.getOrderId();
+            if (orderId != null && orderId.startsWith("O") && orderId.length() > 1) {
+                try {
+                    int current = Integer.parseInt(orderId.substring(1));
+                    if (current > maxOrderNumber) {
+                        maxOrderNumber = current;
+                    }
+                } catch (NumberFormatException ignored) {
+                    // Skip legacy/non-numeric order ids.
+                }
+            }
+        }
+        return String.format("O%03d", maxOrderNumber + 1);
     }
 
     private List<OrderDTO> toDTOList(List<Order> orders) {

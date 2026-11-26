@@ -3,6 +3,7 @@ package com.idet.pos.controller;
 import com.idet.pos.config.AppProfileMessageProvider;
 import com.idet.pos.config.DemoEnvironmentBean;
 import com.idet.pos.config.PosConfigurationProperties;
+import com.idet.pos.dto.CustomerDemoFilteringDTO;
 import com.idet.pos.dto.XmlCustomerDemoDTO;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.beans.factory.annotation.Value;
@@ -86,6 +87,7 @@ public class DemoProfileController {
         payload.put("id", id);
         payload.put("name", "Nimal");
         payload.put("email", "nimal@example.com");
+        payload.put("stringUrl","http://localhost:8080/pos-system/demo/profile");
 
         // EntityModel wraps plain data and attaches hypermedia links so clients can discover next actions.
         // Include a self link and related demo links to show navigation options in the response.
@@ -105,6 +107,14 @@ public class DemoProfileController {
             "profile-demo": { "href": "http://localhost:8080/demo/profile" },
             "xml-demo": { "href": "http://localhost:8080/demo/xml-customer" }
         }*/
+    }
+
+    @PostMapping(value = "/filtered-customer")
+    public ResponseEntity<CustomerDemoFilteringDTO> postCustomerFilterDemo(@RequestBody CustomerDemoFilteringDTO customer) {
+
+        return ResponseEntity
+                .ok()
+                .body(customer);
     }
 }
 

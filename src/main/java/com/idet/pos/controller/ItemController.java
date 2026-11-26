@@ -1,6 +1,7 @@
 package com.idet.pos.controller;
 
 import com.idet.pos.service.ItemService;
+import com.idet.pos.service.ItemExcelImportService;
 import com.idet.pos.dto.ItemDTO;
 import com.idet.pos.exception.InvalidRequestException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,9 +20,11 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +41,9 @@ public class ItemController {
     private static final Logger logger = Logger.getLogger(ItemController.class.getName());
     @Autowired
     private ItemService itemService;
+
+    @Autowired
+    private ItemExcelImportService itemExcelImportService;
 
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
@@ -85,6 +91,21 @@ public class ItemController {
         resp.put("message", "Item saved successfully");
         resp.put("data", saved);
         return ResponseEntity.status(HttpStatus.CREATED).body(resp);
+    }
+
+    @PostMapping(value = "/import-xlsx", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Import items from XLSX", description = "Upload an .xlsx file and persist item rows into the item table")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Items imported successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid file or row data")
+    })
+    public ResponseEntity<?> importItemsFromXlsx(@RequestParam("file") MultipartFile file) {
+        List<ItemDTO> importedItems = itemExcelImportService.importFromXlsx(file);
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("message", "Items imported successfully");
+        response.put("count", importedItems.size());
+        response.put("data", importedItems);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping

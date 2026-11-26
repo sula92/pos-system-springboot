@@ -42,7 +42,9 @@ public class ItemService {
 
         // Keep item + inventory creation in one transaction to avoid orphan item rows.
         if (!inventoryRepository.existsById(saved.getCode())) {
-            Inventory inventory = new Inventory(saved.getCode(), 0, saved);
+            Inventory inventory = new Inventory();
+            inventory.setItem(saved);
+            inventory.setQty(0);
             inventoryRepository.save(inventory);
         }
 
